@@ -11,12 +11,16 @@ on:
 permissions:
   contents: read
 
+env:
+  # Versión fija: si una nueva trae más reglas de clippy, no detiene la publicación diaria.
+  RUSTUP_TOOLCHAIN: 1.101.0
+
 jobs:
   revisar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -37,7 +41,7 @@ jobs:
       group: pages
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       # Si el USGS falla o los datos no pasan la validación, el sitio anterior sigue en línea.
       - run: cargo run --release --locked -p nucleo --bin actualizar

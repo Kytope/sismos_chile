@@ -67,7 +67,7 @@ pub fn ajustar(puntos: &[Punto]) -> Option<Placa> {
                     }
                 }
             }
-            prof.push((sw >= PESO_MIN).then(|| swz / sw));
+            prof.push((sw >= PESO_MIN).then_some(swz / sw));
         }
     }
     Some(Placa { xmin, ymin, nx, ny, prof })
