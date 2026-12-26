@@ -1,0 +1,49 @@
+name: Revisar y publicar
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  schedule:
+    - cron: "17 9 * * *" # todos los días: sismos nuevos del USGS
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  publicar:
+    needs: revisar
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # Si el USGS falla o los datos no pasan la validación, el sitio anterior sigue en línea.
+      - run: cargo run --release --locked -p nucleo --bin actualizar
+      - run: bash web/construir.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+      - id: despliegue
+        uses: actions/deploy-pages@v5
