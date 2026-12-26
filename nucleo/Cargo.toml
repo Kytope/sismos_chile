@@ -1,0 +1,13 @@
+[package]
+name = "nucleo"
+version = "0.1.0"
+edition = "2024"
+description = "Datos y cálculo sísmico, sin nada de dibujo: lo usan el visor, la web y GitHub Actions"
+
+[dependencies]
+csv = "1"
+serde = { version = "1", features = ["derive"] }
+
+# La red bloqueante solo existe fuera del navegador (ureq no compila a WASM).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ureq = "2"

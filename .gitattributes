@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.csv text eol=lf
+*.asc text eol=lf
+*.mseed binary
+*.ttf binary
+*.gif binary
+web/gl.js linguist-vendored

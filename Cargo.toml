@@ -1,0 +1,16 @@
+[package]
+name = "sismos_chile"
+version = "0.1.0"
+edition = "2024"
+default-run = "sismos_chile"
+
+[workspace]
+members = ["nucleo"]
+default-members = [".", "nucleo"]
+
+[dependencies]
+macroquad = "0.4"               # ventana + render 3D, también en WebGL
+nucleo = { path = "nucleo" }    # datos y cálculo, sin dibujo
+
+[profile.dev.package."*"]
+opt-level = 3       # compila las dependencias optimizadas (el visor va fluido en modo debug)
