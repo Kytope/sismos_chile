@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Sismos de Chile en 3D</title>
+  <meta name="description" content="Visor 3D de los sismos M4+ de Chile desde 2000, hecho en Rust y WebAssembly.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16h7l3-10 5 20 4-14 2 4h7' fill='none' stroke='%23338ced' stroke-width='3'/></svg>">
+  <style>
+    html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #05060d; }
+    canvas { display: block; position: absolute; inset: 0; outline: none; touch-action: none; }
+    #aviso {
+      position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem;
+      color: #9c9c9c; font: 1.1rem system-ui, sans-serif; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <p id="aviso">Cargando el visor…</p>
+  <canvas id="glcanvas" tabindex="1">Visor 3D de los sismos de Chile</canvas>
+  <!-- Puente entre miniquad y WebGL: copia sin cambios de miniquad 0.4.11 (MIT/Apache-2.0). -->
+  <script src="gl.js"></script>
+  <script>
+    const aviso = document.getElementById("aviso");
+    const fallo = (e) => { aviso.textContent = "No se pudo iniciar el visor: " + e; aviso.style.zIndex = 1; };
+    if (!document.createElement("canvas").getContext("webgl")) {
+      fallo("este navegador no tiene WebGL activado.");
+    } else {
+      addEventListener("error", (e) => fallo(e.message));
+      load("sismos_chile.wasm");
+    }
+  </script>
+</body>
+</html>
